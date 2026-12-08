@@ -21,6 +21,7 @@ process.env.SITE_URL = "http://127.0.0.1:3000";
 process.env.EBOOK_STORAGE_BUCKET = "ebooks";
 process.env.EBOOK_STORAGE_PATH = "ai-agent-automation-income-blueprint.pdf";
 process.env.EBOOK_FILE_NAME = "AI-Agent-Automation-Income-Blueprint.pdf";
+process.env.EBOOK_SALES_ENABLED = "true";
 
 const orders = new Map();
 const payments = new Map();
@@ -672,6 +673,17 @@ try {
   assert.equal(pendingBeforePay.status, 200);
   assert.equal(JSON.parse(pendingBeforePay.body.toString()).paid, false);
   ok("unpaid pending order does not grant download access");
+
+  process.env.EBOOK_SALES_ENABLED = "false";
+  const pausedCreate = await request(port, "/api/create-order", {
+    method: "POST",
+    headers: { Origin: origin, "Content-Type": "application/json" },
+    body: "{}",
+  });
+  assert.equal(pausedCreate.status, 410);
+  assert.equal(JSON.parse(pausedCreate.body.toString()).code, "sales_paused");
+  process.env.EBOOK_SALES_ENABLED = "true";
+  ok("paused sales block new Razorpay orders");
 
   t.diagnostic(`All ${passed} integration checks passed.`);
 } finally {

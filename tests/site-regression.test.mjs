@@ -18,12 +18,9 @@ test("existing website content and navigation are preserved", async () => {
     "wellness",
     "why",
     "about",
-    "ebook",
     "faq",
     "enquiry",
     "enquiry-form",
-    "buy-ebook",
-    "ebook-status",
     "year",
   ]) {
     assert.match(html, new RegExp(`id="${id}"`), `Missing #${id}`);
@@ -38,22 +35,26 @@ test("existing website content and navigation are preserved", async () => {
     assert.match(html, new RegExp(href), `Missing legal link ${href}`);
   }
 
-  assert.match(html, /<script src="\/ebook\.js" defer><\/script>/);
+  assert.doesNotMatch(html, /<script src="\/ebook\.js"/);
 });
 
-test("eBook UI no longer uses the manual Razorpay payment link", async () => {
+test("eBook sales UI is temporarily removed while backend delivery is retained", async () => {
   const html = await read("index.html");
   const js = await read("ebook.js");
+  const api = await read("api/ebook.mjs");
 
-  assert.doesNotMatch(html, /rzp\.io\/rzp\/P7gMlHpx/);
-  assert.doesNotMatch(html, /delivered manually/i);
-  assert.doesNotMatch(html, /automatic download delivery is not set up/i);
-  assert.match(html, /Buy eBook – ₹199/);
-  assert.match(html, /Your download unlocks automatically after successful payment/);
-  assert.match(js, /Download Your eBook/);
+  assert.doesNotMatch(html, /id="ebook"/);
+  assert.doesNotMatch(html, /buy-ebook/);
+  assert.doesNotMatch(html, /Buy eBook/);
+
   assert.match(js, /\/api\/create-order/);
   assert.match(js, /\/api\/verify-payment/);
   assert.match(js, /\/api\/access/);
+  assert.match(js, /\/api\/download/);
+
+  assert.match(api, /EBOOK_SALES_ENABLED/);
+  assert.match(api, /PAUSED_ACTIONS/);
+  assert.match(api, /sales_paused/);
 });
 
 test("browser assets never contain server secrets", async () => {

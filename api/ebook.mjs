@@ -12,6 +12,7 @@ const DEFAULT_FILE_NAME = "AI-Agent-Automation-Income-Blueprint.pdf";
 
 const ACCESS_COOKIE = "sps_ebook_access";
 const PENDING_COOKIE = "sps_ebook_pending";
+const PAUSED_ACTIONS = new Set(["create-order", "upi-submit"]);
 const ORDER_FIELDS =
   "product_id,razorpay_order_id,razorpay_payment_id,amount,currency,status,buyer_email,paid_at,created_at";
 
@@ -35,9 +36,17 @@ class HttpError extends Error {
 
 const rateLimits = new Map();
 
+function salesEnabled() {
+  const raw = String(process.env.EBOOK_SALES_ENABLED || "").trim().toLowerCase();
+  return raw === "true";
+}
+
 export default async function handler(req, res) {
   const action = getAction(req);
   try {
+    if (!salesEnabled() && PAUSED_ACTIONS.has(action)) {
+      throw new HttpError(410, "sales_paused", "eBook sales are temporarily unavailable.");
+    }
     if (action === "create-order") return await handleCreateOrder(req, res);
     if (action === "verify-payment") return await handleVerifyPayment(req, res);
     if (action === "access") return await handleAccess(req, res);
