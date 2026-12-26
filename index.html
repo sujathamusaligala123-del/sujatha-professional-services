@@ -158,6 +158,9 @@
   @media(min-width:900px){.enquiry-grid{grid-template-columns:1fr 1fr;gap:52px;align-items:start}}
   form.enquiry{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow)}
   .field{margin-bottom:16px}
+  .consent-field{display:flex;gap:10px;align-items:flex-start}
+  .consent-field input[type="checkbox"]{width:18px;height:18px;padding:0;margin:2px 0 0;flex:0 0 auto;accent-color:var(--teal)}
+  .consent-field label{display:inline;margin:0;font-weight:500;font-size:.88rem;line-height:1.45;color:var(--ink)}
   label{display:block;font-weight:600;font-size:.9rem;color:var(--navy);margin-bottom:6px}
   input,select,textarea{
     width:100%;padding:12px 14px;border:1px solid #cfd8e0;border-radius:8px;font-size:.98rem;
@@ -166,6 +169,9 @@
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,107,107,.12)}
   textarea{resize:vertical;min-height:96px}
   .form-note{font-size:.85rem;color:var(--muted);margin-top:12px}
+  .form-status{font-weight:600}
+  .form-status.is-success{color:var(--green)}
+  .form-status.is-error{color:#b42318}
   .contact-cards{display:grid;gap:14px;margin-top:6px}
   .contact-card{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;text-decoration:none;color:inherit}
   .contact-card:hover{border-color:var(--teal)}
@@ -573,7 +579,7 @@
     <div>
       <p class="eyebrow">Free Consultation</p>
       <h2>Send your enquiry.</h2>
-      <p class="prose">Share a few details and SPS will get back to you. You can send your enquiry directly through WhatsApp, or call and email using the details below.</p>
+      <p class="prose">Share a few details and SPS will get back to you. You can also reach us on WhatsApp, phone or email using the details below.</p>
 
       <div class="contact-cards">
         <a class="contact-card" href="tel:+918977826933">
@@ -595,15 +601,15 @@
     <form class="enquiry" id="enquiry-form" novalidate>
       <div class="field">
         <label for="name">Full Name *</label>
-        <input id="name" name="name" type="text" autocomplete="name" required>
+        <input id="name" name="name" type="text" autocomplete="name" required maxlength="100">
       </div>
       <div class="field">
         <label for="phone">Phone / WhatsApp *</label>
-        <input id="phone" name="phone" type="tel" autocomplete="tel" required>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="20">
       </div>
       <div class="field">
-        <label for="email">Email</label>
-        <input id="email" name="email" type="email" autocomplete="email">
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
       </div>
       <div class="field">
         <label for="service">Service Interested In</label>
@@ -623,10 +629,15 @@
       </div>
       <div class="field">
         <label for="message">Message</label>
-        <textarea id="message" name="message" placeholder="Tell us briefly what you need help with."></textarea>
+        <textarea id="message" name="message" maxlength="1800" placeholder="Tell us briefly what you need help with."></textarea>
       </div>
-      <button type="submit" class="btn btn-wa" style="width:100%">Send Enquiry via WhatsApp</button>
-      <p class="form-note">This opens WhatsApp with your details pre-filled so you can send them to +91 8977826933. Nothing is sent automatically.</p>
+      <div class="field consent-field">
+        <input id="consent" name="consent" type="checkbox" required>
+        <label for="consent">I consent to Sujatha Professional Services contacting me about this enquiry and I have read the <a href="privacy-policy.html">Privacy Policy</a>. *</label>
+      </div>
+      <button type="submit" class="btn btn-wa" style="width:100%">Send Enquiry</button>
+      <p class="form-note form-status" id="enquiry-status" role="status" aria-live="polite" hidden></p>
+      <p class="form-note">Please avoid sharing unnecessary medical or financial details in your message.</p>
     </form>
   </div>
 </section>
@@ -706,41 +717,9 @@
 </script>
 
 <script>
-  (function () {
-    document.getElementById("year").textContent = String(new Date().getFullYear());
-
-    var form = document.getElementById("enquiry-form");
-    if (!form) { return; }
-    var whatsappNumber = "918977826933";
-
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-      var name = document.getElementById("name").value.trim();
-      var phone = document.getElementById("phone").value.trim();
-      var email = document.getElementById("email").value.trim();
-      var service = document.getElementById("service").value;
-      var message = document.getElementById("message").value.trim();
-
-      if (!name || !phone) {
-        alert("Please enter your name and phone / WhatsApp number.");
-        (!name ? document.getElementById("name") : document.getElementById("phone")).focus();
-        return;
-      }
-
-      var lines = [
-        "New enquiry for Sujatha Professional Services",
-        "Name: " + name,
-        "Phone / WhatsApp: " + phone
-      ];
-      if (email) { lines.push("Email: " + email); }
-      if (service) { lines.push("Service: " + service); }
-      if (message) { lines.push("Message: " + message); }
-
-      var url = "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(lines.join("\n"));
-      window.open(url, "_blank", "noopener");
-    });
-  })();
+  document.getElementById("year").textContent = String(new Date().getFullYear());
 </script>
+<script src="/enquiry.js" defer></script>
 
 </body>
 </html>

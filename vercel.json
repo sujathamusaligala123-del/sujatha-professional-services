@@ -3,6 +3,9 @@
   "functions": {
     "api/ebook.mjs": {
       "maxDuration": 30
+    },
+    "api/lead.mjs": {
+      "maxDuration": 15
     }
   },
   "rewrites": [

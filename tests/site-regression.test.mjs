@@ -57,13 +57,33 @@ test("eBook sales UI is temporarily removed while backend delivery is retained",
   assert.match(api, /sales_paused/);
 });
 
+test("enquiry form has an explicit, unchecked-by-default consent checkbox", async () => {
+  const html = await read("index.html");
+  const consentInput = html.match(/<input[^>]*id="consent"[^>]*>/);
+
+  assert.ok(consentInput, "Missing consent checkbox input");
+  assert.match(consentInput[0], /name="consent"/);
+  assert.match(consentInput[0], /type="checkbox"/);
+  assert.match(consentInput[0], /required/);
+  assert.doesNotMatch(consentInput[0], /\bchecked\b/);
+  const consentLabel = html.match(/<label for="consent">[\s\S]*?<\/label>/i);
+  assert.ok(consentLabel, "Missing consent checkbox label");
+  assert.match(consentLabel[0], /consent/i);
+  assert.match(consentLabel[0], /privacy-policy\.html/i);
+  assert.match(html, /<script src="\/enquiry\.js" defer><\/script>/);
+  assert.doesNotMatch(html, /By sending this enquiry, you consent/);
+});
+
 test("browser assets never contain server secrets", async () => {
-  const browserAssets = `${await read("index.html")}\n${await read("ebook.js")}`;
+  const browserAssets = `${await read("index.html")}\n${await read("ebook.js")}\n${await read("enquiry.js")}`;
 
   assert.doesNotMatch(browserAssets, /RAZORPAY_KEY_SECRET/);
   assert.doesNotMatch(browserAssets, /RAZORPAY_WEBHOOK_SECRET/);
   assert.doesNotMatch(browserAssets, /SUPABASE_SERVICE_ROLE_KEY/);
   assert.doesNotMatch(browserAssets, /EBOOK_DOWNLOAD_SECRET/);
+  assert.doesNotMatch(browserAssets, /WEBHOOK_SECRET/);
+  assert.doesNotMatch(browserAssets, /x-webhook-secret/i);
+  assert.doesNotMatch(browserAssets, /sujatha7\.app\.n8n\.cloud/);
   assert.doesNotMatch(browserAssets, /service_role/);
   assert.doesNotMatch(browserAssets, /NEXT_PUBLIC_/);
 });
@@ -93,6 +113,8 @@ test("Vercel routing and function configuration are present", async () => {
 
   assert.ok(config.functions["api/ebook.mjs"]);
   assert.equal(config.functions["api/ebook.mjs"].maxDuration, 30);
+  assert.ok(config.functions["api/lead.mjs"]);
+  assert.equal(config.functions["api/lead.mjs"].maxDuration, 15);
   assert.ok(
     config.rewrites.some(
       (rewrite) => rewrite.source === "/api/download" && rewrite.destination === "/api/ebook?action=download",
@@ -125,6 +147,7 @@ test("environment template documents every required variable", async () => {
     "EBOOK_STORAGE_BUCKET",
     "EBOOK_STORAGE_PATH",
     "EBOOK_FILE_NAME",
+    "WEBHOOK_SECRET",
   ]) {
     assert.match(env, new RegExp(`^${name}=`, "m"), `Missing ${name}`);
   }
