@@ -239,6 +239,45 @@ test("maps exact services and ignores spoofed source fields", async () => {
   assert.equal(payload.notes, "");
 });
 
+test("maps every supported service and preserves unknown-service fallback", async () => {
+  upstream = () =>
+    jsonResponse({
+      success: true,
+      message: "Thank you! Your enquiry has been received. Our team will contact you shortly.",
+      lead_type: "new",
+      reference_id: "LI-20261226-123456",
+    });
+
+  const cases = [
+    ["Life Insurance", "Life Insurance", ""],
+    ["Term Life Insurance", "Term Life Insurance", ""],
+    ["Whole Life Insurance", "Whole Life Insurance", ""],
+    ["Child Education Planning", "Child Education Planning", ""],
+    ["Retirement Planning", "Retirement Planning", ""],
+    ["Policy Renewal", "Policy Renewal", ""],
+    ["Other Insurance Enquiry", "Other Insurance Enquiry", ""],
+    ["Unknown Service", "Other Insurance Enquiry", "Service interested in: Unknown Service"],
+  ];
+
+  for (const [service, expectedService, expectedNotes] of cases) {
+    fetchCalls = [];
+    const res = await postJson("/api/lead", {
+      name: "Asha Rao",
+      phone: "9876543210",
+      email: "asha@example.com",
+      service,
+      message: "",
+      consent: true,
+    });
+
+    assert.equal(res.status, 200, `${service}: ${res.body.toString()}`);
+    assert.equal(fetchCalls.length, 1, service);
+    const payload = JSON.parse(fetchCalls[0].init.body);
+    assert.equal(payload.service_needed, expectedService, service);
+    assert.equal(payload.notes, expectedNotes, service);
+  }
+});
+
 test("rejects unchecked, missing and non-boolean consent with HTTP 400", async () => {
   const base = {
     name: "Asha Rao",

@@ -11,6 +11,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
 const SERVICE_MAP = new Map([
   ["Child Education Planning", "Child Education Planning"],
   ["Retirement Planning", "Retirement Planning"],
+  ["Life Insurance", "Life Insurance"],
   ["Term Life Insurance", "Term Life Insurance"],
   ["Whole Life Insurance", "Whole Life Insurance"],
   ["Policy Renewal", "Policy Renewal"],
